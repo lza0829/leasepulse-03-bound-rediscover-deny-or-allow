@@ -15,9 +15,13 @@ export function formatResult(x) {
   if (x.XID) parts.push(`事务 ${x.XID}`);
   if (x.租约ID != null) parts.push(`租约 ${x.租约ID}`);
   if (x.到期) parts.push(`到期 ${x.到期}`);
+  if (x.来源) parts.push(`来源 ${x.来源}`);
+  if (x.再索闸) parts.push(`再索闸 ${x.再索闸}`);
+  if (x.原绑定) parts.push(`原绑定 租约 ${x.原绑定.租约ID} · ${x.原绑定.IP} · 到期 ${x.原绑定.到期}`);
+  if (x.在绑) parts.push(`在绑 ${x.在绑.length}`);
   if (x.lease_sec != null) {
     parts.push(
-      `租约${x.lease_sec}秒 · T1 ${x.t1_ratio} · T2 ${x.t2_ratio} · 提前续${x.early_renew} · 粘滞${x.sticky_ip} · 冲突${x.conflict_probe} · 止授${x.stop_grant}`,
+      `租约${x.lease_sec}秒 · T1 ${x.t1_ratio} · T2 ${x.t2_ratio} · 提前续${x.early_renew} · 粘滞${x.sticky_ip} · 冲突${x.conflict_probe} · 止授${x.stop_grant} · 再索闸${x.resolicit_gate}`,
     );
   }
   if (x.对齐 != null) {

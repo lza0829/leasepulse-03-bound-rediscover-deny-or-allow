@@ -25,6 +25,13 @@ def db():
         conn.close()
 
 
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, decl: str) -> None:
+    """老库冷加载时补列，保证脉钉板与索址单的旁读不会缺字段。"""
+    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+
+
 def init_schema() -> None:
     with db() as conn:
         conn.executescript(
@@ -52,6 +59,7 @@ def init_schema() -> None:
               ip TEXT NOT NULL,
               xid TEXT NOT NULL,
               state TEXT NOT NULL,
+              origin TEXT NOT NULL DEFAULT '初索',
               at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS leases(
@@ -96,7 +104,8 @@ def init_schema() -> None:
               early_renew TEXT NOT NULL,
               sticky_ip TEXT NOT NULL,
               conflict_probe TEXT NOT NULL,
-              stop_grant TEXT NOT NULL
+              stop_grant TEXT NOT NULL,
+              resolicit_gate TEXT NOT NULL DEFAULT '拒绝'
             );
             CREATE TABLE IF NOT EXISTS occupancy(
               id INTEGER PRIMARY KEY,
@@ -114,3 +123,6 @@ def init_schema() -> None:
             );
             '''
         )
+        # 旧库迁移：再索闸与 Offer 来源必须可冷读，不能靠内存默认。
+        _ensure_column(conn, "policy", "resolicit_gate", "TEXT NOT NULL DEFAULT '拒绝'")
+        _ensure_column(conn, "offers", "origin", "TEXT NOT NULL DEFAULT '初索'")

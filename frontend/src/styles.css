@@ -108,6 +108,7 @@ table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--mint); font-weight: 600; }
 .msg { white-space: pre-wrap; background: #0f1611; border: 1px dashed var(--line); border-radius: 12px; padding: 12px; color: var(--acid); }
+.msg-inline { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .cell { background: #101810; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .cell .n { font-family: var(--display); font-size: 22px; color: var(--acid); }

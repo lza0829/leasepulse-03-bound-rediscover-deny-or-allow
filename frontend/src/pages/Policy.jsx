@@ -11,6 +11,8 @@ export default function Policy() {
   const [sticky, setSticky] = useState("否");
   const [probe, setProbe] = useState("否");
   const [stop, setStop] = useState("否");
+  const [gate, setGate] = useState("拒绝");
+  const [bound, setBound] = useState([]);
   const [msg, setMsg] = useState("");
   const load = async () => {
     const p = await api.policy();
@@ -22,6 +24,8 @@ export default function Policy() {
     setSticky(p.sticky_ip);
     setProbe(p.conflict_probe);
     setStop(p.stop_grant);
+    setGate(p.resolicit_gate);
+    setBound((await api.resolicit()).在绑);
   };
   useEffect(() => {
     load().catch(console.error);
@@ -29,7 +33,7 @@ export default function Policy() {
   return (
     <div className="page">
       <h1>脉钉板</h1>
-      <p className="lead">租约时长与续租节奏。止授会挡住新 Discover/Ack；粘滞与冲突探测影响选址。</p>
+      <p className="lead">租约时长与续租节奏。止授会挡住新 Discover/Ack；粘滞与冲突探测影响选址。再索闸只裁在绑客户端的 Discover，续租仍走续租鼓。</p>
       <div className="panel">
         <div className="row">
           <label>
@@ -72,6 +76,13 @@ export default function Policy() {
               <option>是</option>
             </select>
           </label>
+          <label>
+            再索闸
+            <select value={gate} onChange={(e) => setGate(e.target.value)}>
+              <option>拒绝</option>
+              <option>允许</option>
+            </select>
+          </label>
           <button
             onClick={async () => {
               const r = await api.setPolicy({
@@ -82,6 +93,7 @@ export default function Policy() {
                 粘滞地址: sticky,
                 冲突探测: probe,
                 止授: stop,
+                再索闸: gate,
               });
               setMsg("已钉上 · " + formatResult(r));
               await load();
@@ -123,6 +135,19 @@ export default function Policy() {
               <div className="n">{pol.stop_grant}</div>
               <div className="l">止授</div>
             </div>
+            <div className="cell">
+              <div className="n">{pol.resolicit_gate}</div>
+              <div className="l">在绑再索闸</div>
+            </div>
+          </div>
+        )}
+        {bound.length > 0 && (
+          <div className="row" style={{ marginTop: 12 }}>
+            {bound.map((b) => (
+              <span key={b.lease_id} className="chip">
+                在绑 · {b.hostname} · 租约 {b.lease_id} · {b.ip}
+              </span>
+            ))}
           </div>
         )}
         {msg && <div className="msg">{msg}</div>}

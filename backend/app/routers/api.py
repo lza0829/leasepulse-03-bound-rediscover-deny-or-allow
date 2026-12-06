@@ -14,6 +14,7 @@ class PolicyBody(BaseModel):
     粘滞地址: str | None = None
     冲突探测: str | None = None
     止授: str | None = None
+    再索闸: str | None = None
 
 
 class DiscoverBody(BaseModel):
@@ -120,6 +121,12 @@ def policy_get():
     return svc.get_policy()
 
 
+@router.get("/在绑再索")
+def resolicit_view():
+    """只读旁读：当前再索闸档与在绑客户端。闸本身仍由索址单执行。"""
+    return svc.list_resolicit_view()
+
+
 @router.post("/脉钉板")
 def policy_set(body: PolicyBody):
     mapping = {
@@ -130,6 +137,7 @@ def policy_set(body: PolicyBody):
         "粘滞地址": "sticky_ip",
         "冲突探测": "conflict_probe",
         "止授": "stop_grant",
+        "再索闸": "resolicit_gate",
     }
     fields = {}
     for zh, en in mapping.items():

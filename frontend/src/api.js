@@ -27,6 +27,7 @@ export const api = {
   halfAbort: (id) => req("/半协商/放弃", { method: "POST", body: JSON.stringify({ ID: id }) }),
   policy: () => req("/脉钉板"),
   setPolicy: (body) => req("/脉钉板", { method: "POST", body: JSON.stringify(body) }),
+  resolicit: () => req("/在绑再索"),
   occupancy: () => req("/占用映"),
   events: () => req("/脉迹卷"),
   verify: () => req("/授占合缝"),

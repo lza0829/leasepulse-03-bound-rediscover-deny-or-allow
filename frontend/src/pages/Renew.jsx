@@ -13,7 +13,7 @@ export default function Renew() {
   return (
     <div className="page">
       <h1>续租鼓</h1>
-      <p className="lead">按 T1 / T2 / 提前 续租。脉钉板若关掉提前续，提前种类会被拒。</p>
+      <p className="lead">按 T1 / T2 / 提前 续租。脉钉板若关掉提前续，提前种类会被拒。续租是绑定续命入口；在绑再索的 Offer 不在此记成功。</p>
       <div className="panel">
         <div className="row">
           <label>租约ID

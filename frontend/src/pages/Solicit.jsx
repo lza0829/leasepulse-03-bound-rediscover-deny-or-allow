@@ -5,6 +5,8 @@ import { formatResult } from "../format";
 export default function Solicit() {
   const [clients, setClients] = useState([]);
   const [offers, setOffers] = useState([]);
+  const [gate, setGate] = useState(null);
+  const [bound, setBound] = useState([]);
   const [cid, setCid] = useState(2);
   const [xid, setXid] = useState("xid-" + Date.now().toString().slice(-6));
   const [oid, setOid] = useState("");
@@ -13,13 +15,30 @@ export default function Solicit() {
   const load = async () => {
     setClients(await api.clients());
     setOffers(await api.offers());
+    const v = await api.resolicit();
+    setGate(v.再索闸);
+    setBound(v.在绑);
   };
   useEffect(() => { load().catch(console.error); }, []);
+  const myBound = bound.find((b) => b.client_id === cid);
   return (
     <div className="page">
       <h1>索址单</h1>
       <p className="lead">Discover 出 Offer，再 Request 才能 Ack 进授址簿。只走到 Offer 会留在半协商。</p>
       <div className="panel">
+        <div className="row">
+          <span className={`seam-badge ${gate === "允许" ? "ok" : "bad"}`}>
+            在绑再索闸 · {gate ?? "读取中"}
+          </span>
+          {myBound ? (
+            <span className="msg-inline">
+              端 {myBound.hostname} 在绑 租约 {myBound.lease_id} · {myBound.ip} · 到期 {myBound.expire_at}
+              {" "}— 再索只经此闸，续租走续租鼓。
+            </span>
+          ) : (
+            <span className="msg-inline">端 {cid} 未绑定，Discover 属初索，不受再索闸限制。</span>
+          )}
+        </div>
         <div className="row">
           <label>客户端ID
             <select value={cid} onChange={(e) => setCid(+e.target.value)}>
@@ -28,10 +47,14 @@ export default function Solicit() {
           </label>
           <label>事务号<input value={xid} onChange={(e) => setXid(e.target.value)} /></label>
           <button onClick={async () => {
-            const r = await api.discover({ 客户端ID: cid, 事务号: xid });
-            setMsg(formatResult(r));
-            if (r.OfferID) setOid(String(r.OfferID));
-            if (r.IP) setReqIp(r.IP);
+            try {
+              const r = await api.discover({ 客户端ID: cid, 事务号: xid });
+              setMsg(formatResult(r));
+              if (r.OfferID) setOid(String(r.OfferID));
+              if (r.IP) setReqIp(r.IP);
+            } catch (e) {
+              setMsg("拒授：" + e.message);
+            }
             await load();
           }}>Discover</button>
         </div>
@@ -45,10 +68,10 @@ export default function Solicit() {
       </div>
       <div className="panel">
         <table>
-          <thead><tr><th>ID</th><th>客户端</th><th>池</th><th>IP</th><th>XID</th><th>态</th><th>时间</th></tr></thead>
+          <thead><tr><th>ID</th><th>客户端</th><th>池</th><th>IP</th><th>XID</th><th>来源</th><th>态</th><th>时间</th></tr></thead>
           <tbody>
             {offers.map((r) => (
-              <tr key={r.id}><td>{r.id}</td><td>{r.client_id}</td><td>{r.pool_id}</td><td>{r.ip}</td><td>{r.xid}</td><td>{r.state}</td><td>{r.at}</td></tr>
+              <tr key={r.id}><td>{r.id}</td><td>{r.client_id}</td><td>{r.pool_id}</td><td>{r.ip}</td><td>{r.xid}</td><td>{r.origin}</td><td>{r.state}</td><td>{r.at}</td></tr>
             ))}
           </tbody>
         </table>

@@ -4,14 +4,16 @@ import { formatResult } from "../format";
 
 export default function Half() {
   const [rows, setRows] = useState([]);
+  const [offers, setOffers] = useState([]);
   const [hid, setHid] = useState(1);
   const [msg, setMsg] = useState("");
-  const load = async () => setRows(await api.half());
+  const load = async () => { setRows(await api.half()); setOffers(await api.offers()); };
   useEffect(() => { load().catch(console.error); }, []);
+  const originOf = (oid) => offers.find((o) => o.id === oid)?.origin || "—";
   return (
     <div className="page">
       <h1>半协商</h1>
-      <p className="lead">停在已 Offer、未 Request。放弃会作废对应 Offer。</p>
+      <p className="lead">停在已 Offer、未 Request。放弃会作废对应 Offer。来自「再索」的 Offer 在这里与初索同形可见。</p>
       <div className="panel">
         <div className="row">
           <label>半协商ID<input type="number" value={hid} onChange={(e) => setHid(+e.target.value || 0)} /></label>
@@ -22,8 +24,8 @@ export default function Half() {
       </div>
       <div className="panel">
         <table>
-          <thead><tr><th>ID</th><th>客户端</th><th>Offer</th><th>阶段</th><th>态</th><th>时间</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.id}><td>{r.id}</td><td>{r.client_id}</td><td>{r.offer_id}</td><td>{r.stage}</td><td>{r.state}</td><td>{r.at}</td></tr>)}</tbody>
+          <thead><tr><th>ID</th><th>客户端</th><th>Offer</th><th>来源</th><th>阶段</th><th>态</th><th>时间</th></tr></thead>
+          <tbody>{rows.map((r) => <tr key={r.id}><td>{r.id}</td><td>{r.client_id}</td><td>{r.offer_id}</td><td>{originOf(r.offer_id)}</td><td>{r.stage}</td><td>{r.state}</td><td>{r.at}</td></tr>)}</tbody>
         </table>
       </div>
     </div>
